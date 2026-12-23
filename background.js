@@ -16,11 +16,29 @@ async function loadData() {
   }
 }
 
-loadData();
+const dataReady = loadData();
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg.type === "GET_MBFC_DATA") sendResponse(mbfcData);
-  if (msg.type === "GET_ALLSIDES_DATA") sendResponse(allsidesData);
+  if (msg.type === "GET_MBFC_DATA" || msg.type === "GET_ALLSIDES_DATA") {
+    dataReady.then(() => {
+      sendResponse(msg.type === "GET_MBFC_DATA" ? mbfcData : allsidesData);
+    });
+    return true;
+  }
+
+  if (msg.type === "GET_BADGE_STYLES") {
+    fetch(chrome.runtime.getURL("badge.css"))
+      .then(response => {
+        if (!response.ok) throw new Error("Badge stylesheet request failed: " + response.status);
+        return response.text();
+      })
+      .then(sendResponse)
+      .catch(error => {
+        console.error("Failed to load badge styles:", error);
+        sendResponse(null);
+      });
+    return true;
+  }
 
   if (msg.type === "OPEN_SOURCE_URL") {
     chrome.tabs.create({ url: msg.url });

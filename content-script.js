@@ -1,466 +1,209 @@
-function countryToFlag(country) {
-  if (!country) return "";
+const reportingTones = {
+  1: "low",
+  2: "poor",
+  3: "mixed",
+  4: "good",
+  5: "high",
+  6: "very-high",
+};
 
-  const countryToEmojiFlag = {
-    "Afghanistan": "🇦🇫",
-    "Albania": "🇦🇱",
-    "Algeria": "🇩🇿",
-    "Andorra": "🇦🇩",
-    "Angola": "🇦🇴",
-    "Antigua and Barbuda": "🇦🇬",
-    "Argentina": "🇦🇷",
-    "Armenia": "🇦🇲",
-    "Australia": "🇦🇺",
-    "Austria": "🇦🇹",
-    "Azerbaijan": "🇦🇿",
-    "Bahamas": "🇧🇸",
-    "Bahrain": "🇧🇭",
-    "Bangladesh": "🇧🇩",
-    "Barbados": "🇧🇧",
-    "Belarus": "🇧🇾",
-    "Belgium": "🇧🇪",
-    "Belize": "🇧🇿",
-    "Benin": "🇧🇯",
-    "Bhutan": "🇧🇹",
-    "Bolivia": "🇧🇴",
-    "Bosnia and Herzegovina": "🇧🇦",
-    "Botswana": "🇧🇼",
-    "Brazil": "🇧🇷",
-    "Brunei": "🇧🇳",
-    "Bulgaria": "🇧🇬",
-    "Burkina Faso": "🇧🇫",
-    "Burundi": "🇧🇮",
-    "Cabo Verde": "🇨🇻",
-    "Cambodia": "🇰🇭",
-    "Cameroon": "🇨🇲",
-    "Canada": "🇨🇦",
-    "Central African Republic": "🇨🇫",
-    "Chad": "🇹🇩",
-    "Chile": "🇨🇱",
-    "China": "🇨🇳",
-    "Colombia": "🇨🇴",
-    "Comoros": "🇰🇲",
-    "Congo": "🇨🇬",
-    "Costa Rica": "🇨🇷",
-    "Croatia": "🇭🇷",
-    "Cuba": "🇨🇺",
-    "Cyprus": "🇨🇾",
-    "Czech Republic": "🇨🇿",
-    "Democratic Republic of Congo": "🇨🇩",
-    "Denmark": "🇩🇰",
-    "Djibouti": "🇩🇯",
-    "Dominica": "🇩🇲",
-    "Dominican Republic": "🇩🇴",
-    "Ecuador": "🇪🇨",
-    "Egypt": "🇪🇬",
-    "El Salvador": "🇸🇻",
-    "Equatorial Guinea": "🇬🇶",
-    "Eritrea": "🇪🇷",
-    "Estonia": "🇪🇪",
-    "Eswatini": "🇸🇿",
-    "Ethiopia": "🇪🇹",
-    "Fiji": "🇫🇯",
-    "Finland": "🇫🇮",
-    "France": "🇫🇷",
-    "Gabon": "🇬🇦",
-    "Gambia": "🇬🇲",
-    "Georgia": "🇬🇪",
-    "Germany": "🇩🇪",
-    "Ghana": "🇬🇭",
-    "Greece": "🇬🇷",
-    "Grenada": "🇬🇩",
-    "Guatemala": "🇬🇹",
-    "Guinea": "🇬🇳",
-    "Guinea-Bissau": "🇬🇼",
-    "Guyana": "🇬🇾",
-    "Haiti": "🇭🇹",
-    "Honduras": "🇭🇳",
-    "Hungary": "🇭🇺",
-    "Iceland": "🇮🇸",
-    "India": "🇮🇳",
-    "Indonesia": "🇮🇩",
-    "Iran": "🇮🇷",
-    "Iraq": "🇮🇶",
-    "Ireland": "🇮🇪",
-    "Israel": "🇮🇱",
-    "Italy": "🇮🇹",
-    "Jamaica": "🇯🇲",
-    "Japan": "🇯🇵",
-    "Jordan": "🇯🇴",
-    "Kazakhstan": "🇰🇿",
-    "Kenya": "🇰🇪",
-    "Kiribati": "🇰🇮",
-    "Kuwait": "🇰🇼",
-    "Kyrgyzstan": "🇰🇬",
-    "Laos": "🇱🇦",
-    "Latvia": "🇱🇻",
-    "Lebanon": "🇱🇧",
-    "Lesotho": "🇱🇸",
-    "Liberia": "🇱🇷",
-    "Libya": "🇱🇾",
-    "Liechtenstein": "🇱🇮",
-    "Lithuania": "🇱🇹",
-    "Luxembourg": "🇱🇺",
-    "Madagascar": "🇲🇬",
-    "Malawi": "🇲🇼",
-    "Malaysia": "🇲🇾",
-    "Maldives": "🇲🇻",
-    "Mali": "🇲🇱",
-    "Malta": "🇲🇹",
-    "Marshall Islands": "🇲🇭",
-    "Mauritania": "🇲🇷",
-    "Mauritius": "🇲🇺",
-    "Mexico": "🇲🇽",
-    "Micronesia": "🇫🇲",
-    "Moldova": "🇲🇩",
-    "Monaco": "🇲🇨",
-    "Mongolia": "🇲🇳",
-    "Montenegro": "🇲🇪",
-    "Morocco": "🇲🇦",
-    "Mozambique": "🇲🇿",
-    "Myanmar": "🇲🇲",
-    "Namibia": "🇳🇦",
-    "Nauru": "🇳🇷",
-    "Nepal": "🇳🇵",
-    "Netherlands": "🇳🇱",
-    "New Zealand": "🇳🇿",
-    "Nicaragua": "🇳🇮",
-    "Niger": "🇳🇪",
-    "Nigeria": "🇳🇬",
-    "North Korea": "🇰🇵",
-    "Macedonia": "🇲🇰",
-    "Norway": "🇳🇴",
-    "Oman": "🇴🇲",
-    "Pakistan": "🇵🇰",
-    "Palau": "🇵🇼",
-    "Panama": "🇵🇦",
-    "Papua New Guinea": "🇵🇬",
-    "Paraguay": "🇵🇾",
-    "Peru": "🇵🇪",
-    "Philippines": "🇵🇭",
-    "Poland": "🇵🇱",
-    "Portugal": "🇵🇹",
-    "Qatar": "🇶🇦",
-    "Romania": "🇷🇴",
-    "Russia": "🇷🇺",
-    "Rwanda": "🇷🇼",
-    "Saint Kitts and Nevis": "🇰🇳",
-    "Saint Lucia": "🇱🇨",
-    "Saint Vincent and the Grenadines": "🇻🇨",
-    "Samoa": "🇼🇸",
-    "San Marino": "🇸🇲",
-    "Sao Tome and Principe": "🇸🇹",
-    "Saudi Arabia": "🇸🇦",
-    "Senegal": "🇸🇳",
-    "Serbia": "🇷🇸",
-    "Seychelles": "🇸🇨",
-    "Sierra Leone": "🇸🇱",
-    "Singapore": "🇸🇬",
-    "Slovakia": "🇸🇰",
-    "Slovenia": "🇸🇮",
-    "Solomon Islands": "🇸🇧",
-    "Somalia": "🇸🇴",
-    "South Africa": "🇿🇦",
-    "South Korea": "🇰🇷",
-    "South Sudan": "🇸🇸",
-    "Spain": "🇪🇸",
-    "Sri Lanka": "🇱🇰",
-    "Sudan": "🇸🇩",
-    "Suriname": "🇸🇷",
-    "Sweden": "🇸🇪",
-    "Switzerland": "🇨🇭",
-    "Syria": "🇸🇾",
-    "Tajikistan": "🇹🇯",
-    "Tanzania": "🇹🇿",
-    "Thailand": "🇹🇭",
-    "Timor-Leste": "🇹🇱",
-    "Togo": "🇹🇬",
-    "Tonga": "🇹🇴",
-    "Trinidad and Tobago": "🇹🇹",
-    "Tunisia": "🇹🇳",
-    "Turkey": "🇹🇷",
-    "Turkmenistan": "🇹🇲",
-    "Tuvalu": "🇹🇻",
-    "Uganda": "🇺🇬",
-    "Ukraine": "🇺🇦",
-    "United Arab Emirates": "🇦🇪",
-    "USA": "🇺🇸",
-    "United Kingdom": "🇬🇧",
-    "Uruguay": "🇺🇾",
-    "Uzbekistan": "🇺🇿",
-    "Vanuatu": "🇻🇺",
-    "Venezuela": "🇻🇪",
-    "Vietnam": "🇻🇳",
-    "Yemen": "🇾🇪",
-    "Zambia": "🇿🇲",
-    "Zimbabwe": "🇿🇼",
-  };
+const accuracyTones = {
+  1: "low",
+  2: "mixed",
+  3: "very-high",
+};
 
-  return countryToEmojiFlag[country] || "";
+const angleTones = {
+  "Least Biased": "green",
+  "Pro-Science": "green",
+  "Left-Center": "blue",
+  "Left": "blue",
+  "Right-Center": "amber",
+  "Right": "red",
+  "Questionable": "amber",
+  "Conspiracy-Pseudoscience": "red",
+  "Satire": "purple",
+};
+
+function createElement(tag, className = "", text = "") {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  return element;
 }
 
-// ===============================
-// Color maps
-// ===============================
-const reportingColors = {
-  "N/A": "#999",
-  1: "#f44336",
-  2: "#ff9800",
-  3: "#ffeb3b",
-  4: "#8bc34a",
-  5: "#4caf50",
-  6: "#2e7d32",
-};
+function createScore(label, value, max, tones) {
+  const score = createElement("div", "score");
+  const rating = Number(value);
+  const hasRating = Number.isInteger(rating) && rating >= 1 && rating <= max;
+  const details = createElement("dd");
+  const display = createElement("span", "score-value", hasRating ? String(rating) : "N/A");
+  const track = createElement("span", "score-track");
 
-const accuracyColors = {
-  "N/A": "#999",
-  1: "#f44336",
-  2: "#ffeb3b",
-  3: "#2e7d32",
-};
+  if (hasRating) {
+    details.dataset.tone = tones[rating];
+    display.append(createElement("span", "score-max", ` / ${max}`));
+  }
 
-const angleColors = {
-  "Least Biased": "#2e7d32",
-  "Pro-Science": "#2e7d32",
-  "Left-Center": "#64b5f6",
-  "Center": "#9e9e9e", // Specific for Allsides
-  "Allsides": "#9e9e9e", // Specific for Allsides
-  "Right-Center": "#ff9800",
-  "Left": "#1976d2",
-  "Right": "#f44336",
-  "Questionable": "#ffeb3b",
-  "Conspiracy-Pseudoscience": "#b71c1c",
-  "Satire": "#7b1fa2",
-};
+  track.setAttribute("aria-hidden", "true");
+  for (let index = 1; index <= max; index += 1) {
+    track.append(createElement("span", hasRating && index <= rating
+      ? "score-segment filled"
+      : "score-segment"));
+  }
 
-// ===============================
-// Hostname normalization
-// ===============================
+  details.append(display, track);
+  score.append(createElement("dt", "", label), details);
+  return score;
+}
+
+function createBiasRow(source, angle) {
+  const row = createElement("div", "bias-row");
+  const value = createElement("dd", "bias-value", angle || "N/A");
+  value.dataset.tone = angleTones[angle] || "neutral";
+  row.append(createElement("dt", "", source), value);
+  return row;
+}
+
+function createLink(label, url, accessibleLabel = label) {
+  const link = createElement("a", "", label);
+  const arrow = createElement("span", "", "\u2197");
+  arrow.setAttribute("aria-hidden", "true");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.setAttribute("aria-label", accessibleLabel);
+  link.append(arrow);
+  return link;
+}
+
+function enableDragging(host, masthead, dismiss) {
+  const events = new AbortController();
+  let drag;
+
+  function moveTo(left, top) {
+    const { width, height } = host.getBoundingClientRect();
+    const viewport = document.documentElement;
+    host.style.left = `${Math.max(0, Math.min(left, viewport.clientWidth - width))}px`;
+    host.style.top = `${Math.max(0, Math.min(top, viewport.clientHeight - height))}px`;
+    host.style.right = "auto";
+    host.style.bottom = "auto";
+  }
+
+  masthead.addEventListener("pointerdown", event => {
+    if (drag || event.button !== 0 || dismiss.contains(event.target)) return;
+
+    const { left, top } = host.getBoundingClientRect();
+    drag = {
+      id: event.pointerId,
+      offsetX: event.clientX - left,
+      offsetY: event.clientY - top,
+    };
+    masthead.setPointerCapture(event.pointerId);
+  });
+
+  masthead.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    moveTo(event.clientX - drag.offsetX, event.clientY - drag.offsetY);
+  });
+
+  masthead.addEventListener("lostpointercapture", event => {
+    if (drag?.id === event.pointerId) drag = undefined;
+  });
+
+  window.addEventListener("resize", () => {
+    if (!host.style.left) return;
+    const { left, top } = host.getBoundingClientRect();
+    moveTo(left, top);
+  }, { signal: events.signal });
+
+  dismiss.addEventListener("click", () => {
+    events.abort();
+    host.remove();
+  });
+}
+
+async function renderBadge(hostname, mbfc, allsides) {
+  const css = await chrome.runtime.sendMessage({ type: "GET_BADGE_STYLES" });
+  if (!css) throw new Error("Badge stylesheet unavailable");
+
+  const badgeStyles = new CSSStyleSheet();
+  badgeStyles.replaceSync(css);
+
+  const host = createElement("div");
+  const shadow = host.attachShadow({ mode: "open" });
+  shadow.adoptedStyleSheets = [badgeStyles];
+
+  const badge = createElement("article", "badge");
+  badge.setAttribute("aria-label", "News Source Analysis");
+
+  const masthead = createElement("header", "masthead");
+  const mark = createElement("span", "mark");
+  mark.setAttribute("aria-hidden", "true");
+  mark.append(createElement("span"), createElement("span"), createElement("span"));
+
+  const dismiss = createElement("button", "dismiss");
+  dismiss.type = "button";
+  dismiss.setAttribute("aria-label", "Dismiss news source analysis");
+  masthead.append(mark, createElement("span", "brand", "News Source Analysis"), dismiss);
+
+  const content = createElement("div", "content");
+  const source = createElement("div", "source");
+  source.append(createElement("h2", "domain", hostname));
+  if (mbfc.Country && mbfc.Country !== "N/A") {
+    source.append(createElement("p", "country", mbfc.Country));
+  }
+
+  const scores = createElement("section", "scores");
+  const scoreGrid = createElement("dl", "score-grid");
+  scoreGrid.append(
+    createScore("Factual reporting", mbfc["Objective Reporting"], 6, reportingTones),
+    createScore("Credibility", mbfc.Accuracy, 3, accuracyTones),
+  );
+  scores.append(createElement("h3", "section-title", "MBFC ratings"), scoreGrid);
+
+  const bias = createElement("section", "bias");
+  const biasRows = createElement("dl");
+  biasRows.append(createBiasRow("MBFC", mbfc.Angle));
+  if (allsides?.Angle) {
+    biasRows.append(createBiasRow("AllSides", allsides.Angle));
+  }
+  bias.append(createElement("h3", "section-title", "Media bias"), biasRows);
+  content.append(source, scores, bias);
+
+  const footer = createElement("footer", "footer");
+  const ratingLinks = createElement("div", "rating-links");
+  ratingLinks.append(createLink("MBFC", mbfc["Rating URL"], "Read the MBFC rating"));
+  if (allsides?.["Rating URL"]) {
+    ratingLinks.append(createLink("AllSides", allsides["Rating URL"], "Read the AllSides rating"));
+  }
+  const donate = createLink("Buy me a coffee", "https://www.buymeacoffee.com/hirschan");
+  donate.className = "donate";
+  footer.append(ratingLinks, donate);
+
+  badge.append(masthead, content, footer);
+  shadow.append(badge);
+  enableDragging(host, masthead, dismiss);
+  document.body.append(host);
+}
+
 const hostname = window.location.hostname.replace(/^www\./, "").toLowerCase();
 
-// ===============================
-// Request MBFC and AllSides data from background.js
-// ===============================
+function findSource(data) {
+  return data.find(item => {
+    const domain = item.URL.replace(/^www\./, "").toLowerCase();
+    return hostname === domain || hostname.endsWith("." + domain);
+  });
+}
+
 Promise.all([
   chrome.runtime.sendMessage({ type: "GET_MBFC_DATA" }),
-  chrome.runtime.sendMessage({ type: "GET_ALLSIDES_DATA" })
+  chrome.runtime.sendMessage({ type: "GET_ALLSIDES_DATA" }),
 ])
   .then(([mbfcData, allsidesData]) => {
     if (!Array.isArray(mbfcData) || !Array.isArray(allsidesData)) return;
 
-    const hostnameNormalized = window.location.hostname.replace(/^www\./, "").toLowerCase();
-
-    // Find MBFC data for news site
-    const mbfcMatch = mbfcData.find(item => {
-      const itemURL = item["URL"].replace(/^www\./, "").toLowerCase();
-      return hostnameNormalized === itemURL || hostnameNormalized.endsWith("." + itemURL);
-    });
-
-    if (!mbfcMatch) return;
-
-    // Find AllSides data for news site
-    const allsidesMatch = allsidesData.find(item => {
-      const itemURL = item["URL"].replace(/^www\./, "").toLowerCase()
-      return hostnameNormalized === itemURL || hostnameNormalized.endsWith("." + itemURL);
-    });
-
-    const reportingValue = mbfcMatch["Objective Reporting"];
-    const accuracyValue = mbfcMatch["Accuracy"];
-    const angleMBFC = mbfcMatch["Angle"];
-    const angleAllSides = allsidesMatch ? allsidesMatch["Angle"] : null;
-    const flag = countryToFlag(mbfcMatch["Country"]);
-
-    // ===============================
-    // Badge container
-    // ===============================
-    const badge = document.createElement("div");
-    Object.assign(badge.style, {
-      position: "fixed",
-      bottom: "20px",
-      right: "20px",
-      width: "250px",
-      backgroundColor: "#18181b",
-      color: "#fff",
-      borderRadius: "10px",
-      fontFamily: "system-ui, sans-serif",
-      fontSize: "14px",
-      boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
-      zIndex: "999999",
-      overflow: "hidden",
-      lineHeight: "1.2",
-      display: "flex",
-      flexDirection: "column",
-      border: "1px solid #fff",
-    });
-
-    const shadow = badge.attachShadow({ mode: 'open' }); // Prevent CSS bleed
-
-    // ===============================
-    // Header
-    // ===============================
-    const header = document.createElement("div");
-    Object.assign(header.style, {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      padding: "10px 12px",
-      backgroundColor: "#2a2a2a",
-      borderBottom: "1px solid #2a2a2a",
-      cursor: "move",
-    });
-
-    // ===============================
-    // Drag n drop functionality
-    // ===============================
-    let isDragging = false;
-    let startX, startY, startLeft, startTop;
-
-    header.style.cursor = "move";
-
-    header.addEventListener("mousedown", e => {
-      isDragging = true;
-
-      const rect = badge.getBoundingClientRect();
-      startX = e.clientX;
-      startY = e.clientY;
-      startLeft = rect.left;
-      startTop = rect.top;
-
-      badge.style.left = `${startLeft}px`;
-      badge.style.top = `${startTop}px`;
-      badge.style.right = "auto";
-      badge.style.bottom = "auto";
-
-      e.preventDefault();
-    });
-
-    document.addEventListener("mousemove", e => {
-      if (!isDragging) return;
-
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-
-      badge.style.left = `${startLeft + dx}px`;
-      badge.style.top = `${startTop + dy}px`;
-    });
-
-    document.addEventListener("mouseup", () => {
-      isDragging = false;
-    });
-
-    const headerLeft = document.createElement("div");
-    Object.assign(headerLeft.style, { display: "flex", alignItems: "center", gap: "8px" });
-    const flagEl = document.createElement("span");
-    flagEl.textContent = flag;
-    flagEl.style.fontSize = "18px";
-    const titleEl = document.createElement("span");
-    titleEl.textContent = "News Source Analysis";
-    titleEl.style.fontWeight = "600";
-    titleEl.style.color = "#fff";
-    headerLeft.appendChild(flagEl);
-    headerLeft.appendChild(titleEl);
-    const closeBtn = document.createElement("button");
-    closeBtn.textContent = "×";
-    Object.assign(closeBtn.style, { background: "none", border: "none", color: "#fff", fontSize: "18px", cursor: "pointer" });
-    closeBtn.addEventListener("click", () => badge.remove());
-    header.appendChild(headerLeft);
-    header.appendChild(closeBtn);
-
-    // ===============================
-    // Body
-    // ===============================
-    const body = document.createElement("div");
-    Object.assign(body.style, { padding: "12px", display: "flex", flexDirection: "column", gap: "6px" });
-
-    function createRow(labelText, value, colors, max) {
-      const row = document.createElement("div");
-      const label = document.createElement("span");
-      label.textContent = labelText;
-      label.style.color = "#fff";
-      const valueEl = document.createElement("span");
-      valueEl.textContent = value === "N/A" ? "N/A" : (max ? `${value} / ${max}` : value);
-      valueEl.style.color = colors[value] || "#fff";
-      valueEl.style.fontWeight = "600";
-      row.appendChild(label);
-      row.appendChild(valueEl);
-      return row;
-    }
-
-    body.appendChild(createRow("Factual Reporting (MBFC): ", reportingValue, reportingColors, 6));
-    body.appendChild(createRow("Credibility (MBFC): ", accuracyValue, accuracyColors, 3));
-    body.appendChild(createRow("Angle (MBFC): ", angleMBFC, angleColors));
-
-    // Only show AllSides angle if it exists
-    if (angleAllSides) {
-      body.appendChild(createRow("Angle (AllSides): ", angleAllSides, angleColors));
-    }
-
-    // ===============================
-    // Source links (same line)
-    // ===============================
-    const linksContainer = document.createElement("div");
-    Object.assign(linksContainer.style, {
-      marginTop: "6px",
-      fontSize: "13px",
-    });
-
-    const sourceLinkMBFC = document.createElement("a");
-    sourceLinkMBFC.textContent = "MBFC";
-    sourceLinkMBFC.href = "#";
-    Object.assign(sourceLinkMBFC.style, {
-      color: "#4ea3ff",
-      textDecoration: "underline",
-      cursor: "pointer",
-    });
-    sourceLinkMBFC.addEventListener("click", e => {
-      e.preventDefault();
-      chrome.runtime.sendMessage({
-        type: "OPEN_SOURCE_URL",
-        url: mbfcMatch["Rating URL"],
-      });
-    });
-
-    linksContainer.appendChild(sourceLinkMBFC);
-
-    // Only show AllSides link if it exists
-    if (allsidesMatch && allsidesMatch["Rating URL"]) {
-      const separator = document.createTextNode(", ");
-      linksContainer.appendChild(separator);
-
-      const sourceLinkAllsides = document.createElement("a");
-      sourceLinkAllsides.textContent = "AllSides";
-      sourceLinkAllsides.href = "#";
-      Object.assign(sourceLinkAllsides.style, {
-        color: "#4ea3ff",
-        textDecoration: "underline",
-        cursor: "pointer",
-      });
-      sourceLinkAllsides.addEventListener("click", e => {
-        e.preventDefault();
-        chrome.runtime.sendMessage({
-          type: "OPEN_SOURCE_URL",
-          url: allsidesMatch["Rating URL"],
-        });
-      });
-
-      linksContainer.appendChild(sourceLinkAllsides);
-    }
-
-    body.appendChild(linksContainer);
-
-    const donateBtn = document.createElement("a");
-    donateBtn.textContent = "☕ Buy me a coffee";
-    donateBtn.href = "https://www.buymeacoffee.com/hirschan";
-    donateBtn.target = "_blank";
-    Object.assign(donateBtn.style, { display: "block", marginTop: "6px", textDecoration: "none", color: "#fff", fontSize: "13px", textAlign: "center", cursor: "pointer" });
-    body.appendChild(donateBtn);
-
-    // ===============================
-    // Assemble badge
-    // ===============================
-    shadow.appendChild(header);
-    shadow.appendChild(body);
-    document.body.appendChild(badge);
-
+    const mbfc = findSource(mbfcData);
+    if (mbfc) return renderBadge(hostname, mbfc, findSource(allsidesData));
   })
-  .catch(err => console.error("Failed to get media data:", err));
+  .catch(error => console.error("Failed to display news source analysis:", error));
