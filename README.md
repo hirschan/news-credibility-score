@@ -20,6 +20,7 @@ A browser extension that displays news and media reliability.
 * This extension uses factual rating classifications sourced from [mediabiasfactcheck.com](https://mediabiasfactcheck.com/) (MBFC) and [allsides.com](https://www.allsides.com/media-bias). The dataset used in this project was last updated on 2026-12-23.
 * The data contains 10 312 data sources from MBFC, and 942 data sources from Allsides.
 * This web extension transforms MBFC’s and Allsides publicly available rating categories into numeric scales for display purposes.
+* The extension uses `chrome.storage.local` to remember whether the badge is minimized across tabs and page reloads.
 
 # Example
 

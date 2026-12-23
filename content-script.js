@@ -77,21 +77,34 @@ function createLink(label, url, accessibleLabel = label) {
   return link;
 }
 
-function enableDragging(host, masthead, dismiss) {
-  const events = new AbortController();
+function createMark() {
+  const mark = createElement("span", "mark");
+  mark.setAttribute("aria-hidden", "true");
+  mark.append(createElement("span", "mark-paper"));
+  return mark;
+}
+
+function createBadgeButton(className, label) {
+  const button = createElement("button", className);
+  button.type = "button";
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  return button;
+}
+
+function enableDragging(host, masthead, signal) {
   let drag;
 
   function moveTo(left, top) {
     const { width, height } = host.getBoundingClientRect();
     const viewport = document.documentElement;
-    host.style.left = `${Math.max(0, Math.min(left, viewport.clientWidth - width))}px`;
-    host.style.top = `${Math.max(0, Math.min(top, viewport.clientHeight - height))}px`;
-    host.style.right = "auto";
-    host.style.bottom = "auto";
+    host.style.setProperty("--badge-left", `${Math.max(0, Math.min(left, viewport.clientWidth - width))}px`);
+    host.style.setProperty("--badge-top", `${Math.max(0, Math.min(top, viewport.clientHeight - height))}px`);
+    host.setAttribute("data-dragged", "");
   }
 
   masthead.addEventListener("pointerdown", event => {
-    if (drag || event.button !== 0 || dismiss.contains(event.target)) return;
+    if (drag || event.button !== 0 || event.target.closest("button")) return;
 
     const { left, top } = host.getBoundingClientRect();
     drag = {
@@ -103,7 +116,7 @@ function enableDragging(host, masthead, dismiss) {
   });
 
   masthead.addEventListener("pointermove", event => {
-    if (drag?.id !== event.pointerId) return;
+    if (drag?.id !== event.pointerId || host.hasAttribute("data-minimized")) return;
     moveTo(event.clientX - drag.offsetX, event.clientY - drag.offsetY);
   });
 
@@ -111,16 +124,14 @@ function enableDragging(host, masthead, dismiss) {
     if (drag?.id === event.pointerId) drag = undefined;
   });
 
-  window.addEventListener("resize", () => {
-    if (!host.style.left) return;
+  function keepInViewport() {
+    if (!host.hasAttribute("data-dragged") || host.hasAttribute("data-minimized")) return;
     const { left, top } = host.getBoundingClientRect();
     moveTo(left, top);
-  }, { signal: events.signal });
+  }
 
-  dismiss.addEventListener("click", () => {
-    events.abort();
-    host.remove();
-  });
+  window.addEventListener("resize", keepInViewport, { signal });
+  return keepInViewport;
 }
 
 async function renderBadge(hostname, mbfc, allsides) {
@@ -138,14 +149,11 @@ async function renderBadge(hostname, mbfc, allsides) {
   badge.setAttribute("aria-label", "News Source Analysis");
 
   const masthead = createElement("header", "masthead");
-  const mark = createElement("span", "mark");
-  mark.setAttribute("aria-hidden", "true");
-  mark.append(createElement("span"), createElement("span"), createElement("span"));
-
-  const dismiss = createElement("button", "dismiss");
-  dismiss.type = "button";
-  dismiss.setAttribute("aria-label", "Dismiss news source analysis");
-  masthead.append(mark, createElement("span", "brand", "News Source Analysis"), dismiss);
+  const minimize = createBadgeButton("window-control minimize", "Minimize news source analysis");
+  const dismiss = createBadgeButton("window-control dismiss", "Dismiss news source analysis");
+  const controls = createElement("div", "window-controls");
+  controls.append(minimize, dismiss);
+  masthead.append(createMark(), createElement("span", "brand", "News Source Analysis"), controls);
 
   const content = createElement("div", "content");
   const source = createElement("div", "source");
@@ -181,9 +189,61 @@ async function renderBadge(hostname, mbfc, allsides) {
   donate.className = "donate";
   footer.append(ratingLinks, donate);
 
+  const restore = createBadgeButton("restore", "Reopen news source analysis");
+  restore.append(createMark());
+  restore.hidden = true;
+
   badge.append(masthead, content, footer);
-  shadow.append(badge);
-  enableDragging(host, masthead, dismiss);
+  shadow.append(badge, restore);
+
+  const events = new AbortController();
+  const keepInViewport = enableDragging(host, masthead, events.signal);
+
+  function showMinimized(minimized) {
+    if (badge.hidden === minimized) return;
+
+    const activeElement = shadow.activeElement;
+    host.toggleAttribute("data-minimized", minimized);
+    badge.hidden = minimized;
+    restore.hidden = !minimized;
+
+    if (!minimized) keepInViewport();
+    if (minimized && badge.contains(activeElement)) restore.focus({ preventScroll: true });
+    if (!minimized && activeElement === restore) minimize.focus({ preventScroll: true });
+  }
+
+  function saveMinimized(minimized) {
+    showMinimized(minimized);
+    chrome.storage.local.set({ badgeMinimized: minimized }).catch(error => {
+      console.warn("Failed to save the badge preference:", error);
+    });
+  }
+
+  minimize.addEventListener("click", () => saveMinimized(true));
+  restore.addEventListener("click", () => saveMinimized(false));
+
+  let preferenceChanged = false;
+  function onPreferenceChanged(changes, area) {
+    if (area !== "local" || !changes.badgeMinimized) return;
+    preferenceChanged = true;
+    showMinimized(changes.badgeMinimized.newValue === true);
+  }
+
+  chrome.storage.onChanged.addListener(onPreferenceChanged);
+  dismiss.addEventListener("click", () => {
+    chrome.storage.onChanged.removeListener(onPreferenceChanged);
+    events.abort();
+    host.remove();
+  });
+
+  // A change from another tab can arrive while the initial value is being read.
+  try {
+    const { badgeMinimized } = await chrome.storage.local.get("badgeMinimized");
+    if (!preferenceChanged) showMinimized(badgeMinimized === true);
+  } catch (error) {
+    console.warn("Failed to load the badge preference:", error);
+  }
+
   document.body.append(host);
 }
 
