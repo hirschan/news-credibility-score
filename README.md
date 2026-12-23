@@ -17,8 +17,8 @@ A browser extension that displays news and media reliability.
 
 # About
 
-* This extension uses factual rating classifications sourced from [mediabiasfactcheck.com](https://mediabiasfactcheck.com/) (MBFC) and [allsides.com](https://www.allsides.com/media-bias). The dataset used in this project was last updated on 2026-03-01.
-* The data contains 8 969 data sources from MBFC, and 942 data sources from Allsides.
+* This extension uses factual rating classifications sourced from [mediabiasfactcheck.com](https://mediabiasfactcheck.com/) (MBFC) and [allsides.com](https://www.allsides.com/media-bias). The dataset used in this project was last updated on 2026-12-23.
+* The data contains 10 312 data sources from MBFC, and 942 data sources from Allsides.
 * This web extension transforms MBFC’s and Allsides publicly available rating categories into numeric scales for display purposes.
 
 # Example
